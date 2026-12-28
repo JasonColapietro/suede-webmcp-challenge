@@ -4,7 +4,7 @@
  * behavior when the registrar wallet isn't configured.
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { registerIpNode, publicOwnerRef } from "@/lib/flow/nodes/suede/registerIp";
+import { registerIpNode, publicOwnerRef, registryBackendUrl } from "@/lib/flow/nodes/suede/registerIp";
 import { requiresDryRunStub } from "@/lib/flow/executor";
 import { registryAddressFor } from "@/lib/registry/suede-registry";
 import { makeCtx } from "../_helpers";
@@ -26,6 +26,17 @@ afterEach(() => {
     if (saved[k] === undefined) delete process.env[k];
     else process.env[k] = saved[k];
   }
+});
+
+describe("registry backend — retired host migration", () => {
+  it("uses the canonical backend by default and with legacy configuration", () => {
+    expect(registryBackendUrl()).toBe("https://suede-ai-app.onrender.com");
+    expect(registryBackendUrl("https://backend.suedeai.xyz/")).toBe("https://suede-ai-app.onrender.com");
+    expect(registryBackendUrl("https://backend.suedeai.xyz./")).toBe("https://suede-ai-app.onrender.com");
+  });
+  it("keeps an explicit non-retired test backend", () => {
+    expect(registryBackendUrl("https://staging.example.com/")).toBe("https://staging.example.com");
+  });
 });
 
 describe("publicOwnerRef — anonymous workspace keys never reach public metadata", () => {
