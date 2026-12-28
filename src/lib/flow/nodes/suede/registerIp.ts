@@ -22,6 +22,21 @@ export const registerIpParamsSchema = z.object({
 });
 
 const IP_URL_BASE = "https://ip.suedeai.ai/ip/";
+const IP_BACKEND_BASE = "https://suede-ai-app.onrender.com";
+
+/** Resolve a stale configuration without forwarding registration data to a retired host. */
+export function registryBackendUrl(configured?: string): string {
+  if (!configured) return IP_BACKEND_BASE;
+  try {
+    const parsed = new URL(configured);
+    const hostname = parsed.hostname.toLowerCase().replace(/\.$/, "");
+    if (hostname === "suedeai.xyz" || hostname.endsWith(".suedeai.xyz")) return IP_BACKEND_BASE;
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return IP_BACKEND_BASE;
+    return configured.replace(/\/+$/, "");
+  } catch {
+    return IP_BACKEND_BASE;
+  }
+}
 
 /**
  * Owner attribution safe for PUBLIC, permanent on-chain metadata.
@@ -145,7 +160,7 @@ export const registerIpNode = defineExecutableNode(
 
         // Fire-and-forget sync to the IP Registry's explore index — the same
         // call ip.suedeai.ai's register dialog makes. Never blocks the node.
-        const backend = (process.env.SUEDE_IP_BACKEND_URL ?? "https://backend.suedeai.xyz").replace(/\/+$/, "");
+        const backend = registryBackendUrl(process.env.SUEDE_IP_BACKEND_URL);
         void fetch(`${backend}/api/assets/sync`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
