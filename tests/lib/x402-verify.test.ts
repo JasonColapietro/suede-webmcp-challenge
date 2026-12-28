@@ -62,7 +62,7 @@ const DEFAULT_INPUT = {
   paymentHeader: VALID_HEADER,
   payTo: "0xReceiver",
   amountUsdc: 0.25,
-  resource: "https://api.suedeai.xyz/agents/my-agent/run",
+  resource: "https://api.suedeai.ai/agents/my-agent/run",
 };
 
 // ---------------------------------------------------------------------------
@@ -620,7 +620,7 @@ describe("verifyAndSettle", () => {
 // resource descriptor, Bazaar extensions echoed through to the facilitator)
 // ---------------------------------------------------------------------------
 
-const V2_RESOURCE_URL = "https://api.suedeai.xyz/agents/my-agent/run";
+const V2_RESOURCE_URL = "https://api.suedeai.ai/agents/my-agent/run";
 
 function makeV2Header(opts: { to?: string; value?: string } = {}): string {
   const payload = {

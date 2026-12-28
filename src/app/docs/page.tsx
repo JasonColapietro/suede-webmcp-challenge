@@ -921,7 +921,7 @@ export default function DocsPage(): React.JSX.Element {
           <h2>The {endpoints.length} public Suede gateway routes</h2>
           <p>
             The public App catalog exposes {endpoints.length} pay-per-call routes on{" "}
-            <code className="mono">api.suedeai.xyz</code>{" "}
+            <code className="mono">api.suedeai.ai</code>{" "}
             that return x402 payment terms. Prices are fixed per call in USDC;
             internal operational profiles and retained compatibility entries
             are excluded from this public inventory.

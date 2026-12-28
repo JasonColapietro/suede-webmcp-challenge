@@ -112,7 +112,7 @@ Index: https://agents.suedeai.ai/articles
 
 ## Underlying paid rails
 
-The public Suede App inventory on api.suedeai.xyz is exactly three x402 routes:
+The public Suede App inventory on api.suedeai.ai is exactly three x402 routes:
 POST /create-music ($0.50), POST /agent/video ($4.99), and POST /agent/image
 ($0.15). Internal operational profiles and retained Studio compatibility
 entries are not public offerings. Full table:

@@ -23,7 +23,7 @@ import { base, baseSepolia } from "viem/chains";
 export type X402Network = "base-mainnet" | "base-sepolia";
 
 export interface X402ClientConfig {
-  /** Defaults to https://api.suedeai.xyz (the paid endpoint surface). */
+  /** Defaults to https://api.suedeai.ai (the paid endpoint surface). */
   serviceUrl?: string;
   /** Required for live settlement. Omit in dry-run. */
   privateKey?: Hex;
@@ -80,6 +80,19 @@ interface X402Challenge {
   resource?: X402ResourceInfo | string;
   accepts?: PaymentRequirement[];
   extensions?: Record<string, unknown>;
+}
+
+const CANONICAL_SERVICE_URL = "https://api.suedeai.ai";
+
+/** Never direct a paid request to an expired domain, even with stale config. */
+function resolveServiceUrl(configured?: string): string {
+  const serviceUrl = (configured ?? CANONICAL_SERVICE_URL).replace(/\/+$/, "");
+  const hostname = new URL(serviceUrl).hostname.toLowerCase().replace(/\.$/, "");
+  if (hostname === "api.suedeai.xyz") return CANONICAL_SERVICE_URL;
+  if (hostname === "suedeai.xyz" || hostname.endsWith(".suedeai.xyz")) {
+    throw new Error("x402 service URL belongs to a retired domain");
+  }
+  return serviceUrl;
 }
 
 const BASE_MAINNET_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
@@ -246,7 +259,7 @@ export class X402Client {
   readonly network: X402Network;
 
   constructor(config: X402ClientConfig = {}) {
-    this.serviceUrl = (config.serviceUrl ?? "https://api.suedeai.xyz").replace(/\/+$/, "");
+    this.serviceUrl = resolveServiceUrl(config.serviceUrl);
     this.dryRun = config.dryRun ?? true;
     this.network = config.network ?? "base-mainnet";
     this.expectedPayTo = config.expectedPayTo
