@@ -36,6 +36,9 @@ jobs:
           tests/webmcp-buy-guard.test.ts
           tests/webmcp-mount-scope.test.ts
           tests/webmcp-search-discovery.test.ts
+          tests/lib/x402-client.test.ts
+          tests/lib/x402-verify.test.ts
+          tests/flow/register-ip.test.ts
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
