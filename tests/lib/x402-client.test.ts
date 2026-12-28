@@ -20,6 +20,21 @@ describe("X402Client — live settlement reads maxAmountRequired (KD-1 client co
     vi.unstubAllGlobals();
   });
 
+  it.each([undefined, "https://api.suedeai.xyz/", "https://api.suedeai.xyz./"])(
+    "uses the canonical gateway with a default or stale origin (%s)", async (serviceUrl) => {
+      const fetchSpy = vi.fn().mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ ok: true }) });
+      vi.stubGlobal("fetch", fetchSpy);
+      const client = new X402Client({ dryRun: false, privateKey: generatePrivateKey(), expectedPayTo: PAY_TO, serviceUrl });
+      const result = await client.call("/read-only-test", {}, { priceUsdc: 0 });
+      expect(fetchSpy.mock.calls[0][0]).toBe("https://api.suedeai.ai/read-only-test");
+      expect(result.settled).toBe(false);
+    },
+  );
+
+  it("rejects another retired host instead of sending a request", () => {
+    expect(() => new X402Client({ serviceUrl: "https://other.suedeai.xyz" })).toThrow(/retired domain/);
+  });
+
   it("signs requirement.maxAmountRequired verbatim and echoes the server's network", async () => {
     const privateKey = generatePrivateKey();
     const client = new X402Client({
@@ -39,7 +54,7 @@ describe("X402Client — live settlement reads maxAmountRequired (KD-1 client co
           maxAmountRequired: "100000",
           asset: USDC,
           payTo: PAY_TO,
-          resource: "https://api.suedeai.xyz/api/agents/abc/run",
+          resource: "https://api.suedeai.ai/api/agents/abc/run",
         },
       ],
     };
@@ -112,7 +127,7 @@ describe("X402Client — live settlement reads maxAmountRequired (KD-1 client co
           maxAmountRequired: "100001",
           asset: USDC,
           payTo: PAY_TO,
-          resource: "https://api.suedeai.xyz/x",
+          resource: "https://api.suedeai.ai/x",
         },
       ],
     };
@@ -142,7 +157,7 @@ describe("X402Client — live settlement reads maxAmountRequired (KD-1 client co
           maxAmountRequired: "2",
           asset: USDC,
           payTo: PAY_TO,
-          resource: "https://api.suedeai.xyz/x",
+          resource: "https://api.suedeai.ai/x",
         },
       ],
     };
@@ -172,7 +187,7 @@ describe("X402Client — live settlement reads maxAmountRequired (KD-1 client co
           maxAmountRequired: "100000",
           asset: USDC,
           payTo: "0x1111111111111111111111111111111111111111",
-          resource: "https://api.suedeai.xyz/x",
+          resource: "https://api.suedeai.ai/x",
         },
       ],
     };
@@ -205,7 +220,7 @@ describe("X402Client — live settlement reads maxAmountRequired (KD-1 client co
           maxAmountRequired: "100000",
           asset: USDC,
           payTo: PAY_TO,
-          resource: "https://api.suedeai.xyz/x",
+          resource: "https://api.suedeai.ai/x",
           ...patch,
         },
       ],
@@ -234,7 +249,7 @@ describe("X402Client — live settlement reads maxAmountRequired (KD-1 client co
           maxAmountRequired: "100000",
           asset: USDC,
           payTo: PAY_TO,
-          resource: "https://api.suedeai.xyz/x",
+          resource: "https://api.suedeai.ai/x",
         },
       ],
     };
@@ -260,7 +275,7 @@ describe("X402Client — live settlement reads x402-v2 challenges (amount, PAYME
       expectedPayTo: PAY_TO,
     });
 
-    const resourceUrl = "https://api.suedeai.xyz/api/agents/abc/run";
+    const resourceUrl = "https://api.suedeai.ai/api/agents/abc/run";
     const challengeBody = {
       x402Version: 2,
       error: "payment required",
@@ -328,7 +343,7 @@ describe("X402Client — live settlement reads x402-v2 challenges (amount, PAYME
       network: "base-mainnet",
       expectedPayTo: PAY_TO,
     });
-    const resourceUrl = "https://api.suedeai.xyz/api/agents/abc/run";
+    const resourceUrl = "https://api.suedeai.ai/api/agents/abc/run";
     const challengeBody = {
       x402Version: 2,
       resource: { url: resourceUrl },
