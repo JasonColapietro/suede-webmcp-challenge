@@ -253,7 +253,7 @@ export default function PricingPage(): React.JSX.Element {
           <p>
             These are the routes on{" "}
             <span className="mono" style={{ fontFamily: "var(--font-mono)" }}>
-              api.suedeai.xyz
+              api.suedeai.ai
             </span>{" "}
             in the public App catalog, each returning x402 payment terms.
             Internal operational profiles and saved-flow compatibility entries
